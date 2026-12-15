@@ -146,7 +146,7 @@ __plugin_meta__ = PluginMetadata(
                 "trigger_condition": "@牛牛 回复某条消息：不可以",
                 "command_permission": "dream.ban_cleanup",
                 "brief_des": "删除梦库中匹配内容",
-                "detail_des": "与复读「不可以」相同：回复目标消息后 @牛牛 说「不可以」。",
+                "detail_des": "回复目标消息并 @牛牛 说「不可以」，可清理梦库中匹配内容。",
             },
         ],
         "knowledge_sources": [
@@ -170,7 +170,7 @@ __plugin_meta__ = PluginMetadata(
                     },
                     {
                         "title": "梦库清理",
-                        "content": ("回复某条消息后 @牛牛 说「不可以」，可删除梦库中匹配内容（群管向）。"),
+                        "content": "回复目标消息并 @牛牛 说「不可以」，可清理梦库中匹配内容。",
                         "keywords": "不可以,清理,删除,梦库",
                     },
                 ],
@@ -236,9 +236,10 @@ dream_wake = on_message(
 
 
 @dream_wake.handle()
-async def _(event: GroupMessageEvent):
+async def handle_dream_wake(event: GroupMessageEvent):
     config = BotConfig(event.self_id, event.group_id)
     if not await config.is_dreaming():
+        await dream_wake.finish("牛牛现在没有在做梦。")
         return
     await config.stop_dream()
     await stop_dream_worker(event.self_id, event.group_id)
